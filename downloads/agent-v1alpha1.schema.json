@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AToR declarative agent \u2014 development milestone",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "properties": {
+    "apiVersion": {
+      "const": "ator.dev/v1alpha1"
+    },
+    "kind": {
+      "const": "Agent"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,62}$"
+        },
+        "version": {
+          "type": "string",
+          "description": "Semantic version; also validated by the runtime."
+        }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "instructions",
+        "model",
+        "tools",
+        "permissions",
+        "limits",
+        "outputSchema"
+      ],
+      "properties": {
+        "mode": {
+          "const": "declarative"
+        },
+        "instructions": {
+          "$ref": "#/$defs/path"
+        },
+        "outputSchema": {
+          "$ref": "#/$defs/path"
+        },
+        "model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capabilities"
+          ],
+          "properties": {
+            "capabilities": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "tool-calling",
+                  "json-output"
+                ]
+              }
+            }
+          }
+        },
+        "tools": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "source"
+            ],
+            "oneOf": [
+              {
+                "properties": {
+                  "name": {
+                    "const": "read_file"
+                  },
+                  "source": {
+                    "const": "builtin:read-file"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "name": {
+                    "const": "list_files"
+                  },
+                  "source": {
+                    "const": "builtin:list-files"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "name": {
+                    "const": "search_repositories"
+                  },
+                  "source": {
+                    "const": "mcp:github/search-repositories"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "name": {
+                    "const": "write_file"
+                  },
+                  "source": {
+                    "const": "builtin:write-file"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "permissions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "network",
+            "mounts"
+          ],
+          "properties": {
+            "network": {
+              "const": "deny"
+            },
+            "mounts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "access"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "pattern": "^/[^/].*"
+                  },
+                  "access": {
+                    "enum": [
+                      "ro",
+                      "rw"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "timeoutSeconds",
+            "maxTurns",
+            "maxToolCalls",
+            "maxTokens"
+          ],
+          "properties": {
+            "timeoutSeconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600
+            },
+            "maxTurns": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "maxToolCalls": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "maxTokens": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          }
+        },
+        "intent": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "role": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "purpose": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "inputs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "outputs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "completion": {
+              "type": "string",
+              "maxLength": 1000
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Relative package path; traversal, absolute paths, and external references are rejected by the runtime."
+    }
+  }
+}

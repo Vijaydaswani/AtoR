@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ator-buildnautomate.vijay-daswani.chatgpt.site/sitemap.xml
