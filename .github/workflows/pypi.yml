@@ -1,0 +1,34 @@
+name: Publish Python launcher
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Package version to publish, without the leading v
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Build package
+        env:
+          ATOR_PACKAGE_VERSION: ${{ inputs.version }}
+        run: |
+          python -m pip install --upgrade build
+          python -c "from pathlib import Path; import os; v=os.environ['ATOR_PACKAGE_VERSION'].lstrip('v'); p=Path('python/pyproject.toml'); p.write_text(p.read_text().replace('version = \\\"0.1.0\\\"', f'version = \\\"{v}\\\"'))"
+          python -m build python
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: python/dist/
