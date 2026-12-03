@@ -303,3 +303,16 @@ The web console is embedded into the Go binary; no frontend dependency installat
 ## License
 
 AToR is distributed under the license published with the repository.
+
+## Product site and documentation
+
+The public product site lives in [`site/`](site/), separate from the embedded runtime console in [`web/`](web/). It includes the full CLI reference, Agentfile and intent guidance, workspace and service setup, local and connected model configuration, Secret Manager, MCP, workflow builder and agent-mesh monitoring, runtime telemetry, examples, troubleshooting, and UI screenshots.
+
+Build and validate the static site with Node.js 20+:
+
+```bash
+cd site
+npm run build
+npm run check
+npm run dev
+```
