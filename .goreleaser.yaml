@@ -23,5 +23,5 @@ archives:
 checksum:
   name_template: checksums.txt
 release:
-  draft: true
+  draft: false
   prerelease: auto
