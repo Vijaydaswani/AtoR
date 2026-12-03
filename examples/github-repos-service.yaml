@@ -1,0 +1,8 @@
+services:
+  github-repos:
+    build: ../agents/github-repo-exporter
+    model: native
+    mounts:
+      - host: ../github_exports
+        guest: /exports
+        access: rw

@@ -1,0 +1,23 @@
+apiVersion: ator.dev/v1alpha1
+kind: Workflow
+metadata:
+  name: workspace-review
+spec:
+  stages:
+    - id: review
+      agent: pr-reviewer
+      task: Review the shared workspace for correctness, security risks, and missing tests. Cite only files you actually read.
+      retry: 1
+    - id: test
+      agent: dev-tester
+      needs: [review]
+      task: Inspect the shared workspace, run the available checks where possible, and report findings with file references.
+    - id: docs
+      agent: document-reviewer
+      needs: [review]
+      parallelGroup: analysis
+      task: Review the project documentation for missing, stale, or contradictory instructions.
+    - id: handoff
+      agent: pr-reviewer
+      needs: [review, test, docs]
+      task: Combine the preceding findings into a prioritized handoff for the developer. Do not claim a fix was made unless a file change is evidenced.

@@ -1,0 +1,20 @@
+apiVersion: ator.dev/v1alpha1
+kind: Agent
+metadata:
+  name: assistant
+  version: 0.1.0
+spec:
+  mode: declarative
+  instructions: prompts/system.md
+  model:
+    capabilities: [json-output]
+  tools: []
+  permissions:
+    mounts: []
+    network: deny
+  limits:
+    timeoutSeconds: 180
+    maxTurns: 4
+    maxToolCalls: 1
+    maxTokens: 16000
+  outputSchema: schemas/result.json

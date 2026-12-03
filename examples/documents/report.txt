@@ -1,0 +1,3 @@
+AToR development report
+
+The first milestone provides a CLI, an agent execution engine, an OCI development registry, and Hugging Face file downloads. Native model inference and production registry authentication remain upcoming milestones.

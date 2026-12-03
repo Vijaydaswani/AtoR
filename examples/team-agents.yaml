@@ -1,0 +1,24 @@
+# Specialist services sharing one read-only workspace.
+# AToR keeps each service isolated while using one model queue.
+services:
+  dev-tester:
+    build: ../agents/dev-tester
+    model: native
+    mounts:
+      - host: ../workspace
+        guest: /workspace
+    grants: [list_files, read_file]
+  document-reviewer:
+    build: ../agents/document-reviewer
+    model: native
+    mounts:
+      - host: ../workspace
+        guest: /workspace
+    grants: [list_files, read_file]
+  pr-reviewer:
+    build: ../agents/pr-reviewer
+    model: native
+    mounts:
+      - host: ../workspace
+        guest: /workspace
+    grants: [list_files, read_file]

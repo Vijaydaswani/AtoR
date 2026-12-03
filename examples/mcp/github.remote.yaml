@@ -1,0 +1,9 @@
+# Official GitHub remote MCP server. Authentication is OAuth or a GitHub PAT;
+# keep credentials outside this file (ATOR_MCP_GITHUB_TOKEN).
+servers:
+  github:
+    transport: streamable-http
+    url: https://api.githubcopilot.com/mcp/
+    authorization: env:ATOR_MCP_GITHUB_TOKEN
+    allowTools:
+      - search_repositories

@@ -1,0 +1,26 @@
+apiVersion: ator.dev/v1alpha1
+kind: Agent
+metadata:
+  name: document-reviewer
+  version: 0.1.0
+spec:
+  mode: declarative
+  instructions: prompts/system.md
+  model:
+    capabilities: [tool-calling, json-output]
+  tools:
+    - name: list_files
+      source: builtin:list-files
+    - name: read_file
+      source: builtin:read-file
+  permissions:
+    mounts:
+      - path: /workspace
+        access: ro
+    network: deny
+  limits:
+    timeoutSeconds: 180
+    maxTurns: 12
+    maxToolCalls: 24
+    maxTokens: 16000
+  outputSchema: schemas/result.json

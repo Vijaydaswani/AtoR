@@ -1,0 +1,12 @@
+# A group of named services. Agentfile.yaml still defines each individual agent.
+services:
+  writer:
+    build: ../agents/assistant
+    model: native
+  document-reader:
+    build: ../agents/doc-analyzer
+    model: fixture/document-reader
+    mounts:
+      - host: ./documents
+        guest: /input
+    grants: [list_files, read_file]

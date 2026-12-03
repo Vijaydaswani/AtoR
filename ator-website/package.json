@@ -1,0 +1,13 @@
+{
+  "name": "ator-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AToR by buildNautomate — product website and documentation",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "dev": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs"
+  }
+}

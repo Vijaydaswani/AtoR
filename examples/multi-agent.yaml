@@ -1,0 +1,13 @@
+# Run several independent agent services together. Each service can receive
+# different tasks through `ator exec`, while sharing the same model queue.
+services:
+  brief-writer:
+    build: ../agents/assistant
+    model: native
+  local-reader:
+    build: ../agents/doc-analyzer
+    model: fixture/document-reader
+    mounts:
+      - host: ./documents
+        guest: /input
+    grants: [list_files, read_file]

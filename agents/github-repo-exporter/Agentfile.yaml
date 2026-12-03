@@ -1,0 +1,26 @@
+apiVersion: ator.dev/v1alpha1
+kind: Agent
+metadata:
+  name: github-repo-exporter
+  version: 0.1.0
+spec:
+  mode: declarative
+  instructions: prompts/system.md
+  model:
+    capabilities: [tool-calling, json-output]
+  tools:
+    - name: search_repositories
+      source: mcp:github/search-repositories
+    - name: write_file
+      source: builtin:write-file
+  permissions:
+    mounts:
+      - path: /exports
+        access: rw
+    network: deny
+  limits:
+    timeoutSeconds: 180
+    maxTurns: 8
+    maxToolCalls: 8
+    maxTokens: 12000
+  outputSchema: schemas/result.json

@@ -1,0 +1,26 @@
+apiVersion: ator.dev/v1alpha1
+kind: Agent
+metadata:
+  name: pr-reviewer
+  version: 0.1.0
+spec:
+  mode: declarative
+  instructions: prompts/system.md
+  model:
+    capabilities: [tool-calling, json-output]
+  tools:
+    - name: list_files
+      source: builtin:list-files
+    - name: read_file
+      source: builtin:read-file
+  permissions:
+    mounts:
+      - path: /workspace
+        access: ro
+    network: deny
+  limits:
+    timeoutSeconds: 180
+    maxTurns: 16
+    maxToolCalls: 32
+    maxTokens: 20000
+  outputSchema: schemas/result.json

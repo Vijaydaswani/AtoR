@@ -1,0 +1,15 @@
+.tools/
+bin/
+.ator/
+.ator-backup-*/
+*.db
+ator.exe
+short_news/
+github_exports/*.csv
+coverage.out
+*.test
+.DS_Store
+.env
+.env.*
+
+__pycache__/
