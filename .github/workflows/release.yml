@@ -4,9 +4,11 @@ on:
     tags: ['v*']
 permissions:
   contents: write
+  id-token: write
 jobs:
   release:
     runs-on: ubuntu-latest
+    environment: pypi
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,3 +24,15 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Build PyPI launcher
+        run: |
+          python -m pip install --upgrade build
+          python -c "from pathlib import Path; import os; v=os.environ['GITHUB_REF_NAME'].lstrip('v'); p=Path('python/pyproject.toml'); p.write_text(p.read_text().replace('version = \\\"0.1.0\\\"', f'version = \\\"{v}\\\"'))"
+          python -m build python
+      - name: Publish PyPI launcher
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: python/dist/
