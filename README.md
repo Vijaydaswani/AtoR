@@ -1,5 +1,12 @@
 # AToR — Agent-to-Runtime
 
+**Website:** [ator.buildnautomate.com](https://ator.buildnautomate.com/) · [Documentation](https://ator.buildnautomate.com/docs/)
+
+[![CI](https://github.com/Vijaydaswani/AToR/actions/workflows/ci.yml/badge.svg)](https://github.com/Vijaydaswani/AToR/actions/workflows/ci.yml)
+[![Release](https://github.com/Vijaydaswani/AToR/actions/workflows/release.yml/badge.svg)](https://github.com/Vijaydaswani/AToR/actions/workflows/release.yml)
+[![License](https://img.shields.io/github/license/Vijaydaswani/AToR)](LICENSE)
+[![Go version](https://img.shields.io/github/go-mod/go-version/Vijaydaswani/AToR)](go.mod)
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="web/ator-logo-dark.png">
@@ -29,6 +36,10 @@ AToR can use a verified local GGUF model or an explicitly configured OpenAI-comp
 - **Auditable results** — runs record tool activity, file evidence, validation, status transitions, and bounded output.
 - **Workflows with handoffs** — use `workflow.yaml` for dependencies, retries, parallel groups, and agent-to-agent context.
 - **One root console** — workspaces are switchable projects served by the background AToR service.
+
+## Demo video
+
+Watch the [AToR product demo](https://ator.buildnautomate.com/assets/ator-demo.mp4), covering the CLI, local console, multi-agent workflows, model connectors, and runtime observability. The video storyboard is documented in [`site/video_storyboard.md`](site/video_storyboard.md).
 
 ## Console preview
 
@@ -300,9 +311,17 @@ make GO="$PWD/.tools/go/bin/go" build
 
 The web console is embedded into the Go binary; no frontend dependency installation is required for the runtime. Contributions should include focused tests and update the relevant example or guide when behavior changes.
 
+## Contributing
+
+Contributions are welcome. Start with [`CONTRIBUTING.md`](CONTRIBUTING.md) for the development workflow, required checks, documentation conventions, and pull request expectations. For larger changes, open an issue first so the design and scope are clear.
+
+## Security
+
+AToR runs agents with explicit permissions, but it is still an early-stage runtime. Please report suspected vulnerabilities privately using the process in [`SECURITY.md`](SECURITY.md). Do not publish credentials, tokens, exploit details, or sensitive workspace data in a public issue or pull request.
+
 ## License
 
-AToR is distributed under the license published with the repository.
+AToR is distributed under the license published with the repository. See [`LICENSE`](LICENSE).
 
 ## Product site and documentation
 
