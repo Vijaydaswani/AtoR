@@ -196,8 +196,8 @@ func Parse(files map[string][]byte) (*Package, error) {
 	if err = ms.Validate(value); err != nil {
 		return nil, fmt.Errorf("manifest schema: %w", err)
 	}
-	if m.APIVersion != Version || m.Kind != "Agent" || m.Spec.Mode != "declarative" {
-		return nil, fmt.Errorf("expected %s, kind Agent, mode declarative", Version)
+	if m.APIVersion != Version || m.Kind != "Agent" || (m.Spec.Mode != "declarative" && m.Spec.Mode != "developer") {
+		return nil, fmt.Errorf("expected %s, kind Agent, mode declarative or developer", Version)
 	}
 	if !namePattern.MatchString(m.Metadata.Name) || !versionPattern.MatchString(m.Metadata.Version) {
 		return nil, fmt.Errorf("invalid name or semantic version")
@@ -217,8 +217,8 @@ func Parse(files map[string][]byte) (*Package, error) {
 			return nil, fmt.Errorf("missing or empty package file %q", p)
 		}
 	}
-	if m.Spec.Permissions.Network != "deny" {
-		return nil, fmt.Errorf("only network: deny is supported for tools")
+	if m.Spec.Permissions.Network != "deny" && m.Spec.Permissions.Network != "allow" {
+		return nil, fmt.Errorf("permissions.network must be deny or allow")
 	}
 	seen := map[string]bool{}
 	for _, t := range m.Spec.Tools {
@@ -226,7 +226,7 @@ func Parse(files map[string][]byte) (*Package, error) {
 			return nil, fmt.Errorf("invalid or duplicate tool %q", t.Name)
 		}
 		seen[t.Name] = true
-		if (t.Name != "read_file" || t.Source != "builtin:read-file") && (t.Name != "list_files" || t.Source != "builtin:list-files") && (t.Name != "search_repositories" || t.Source != "mcp:github/search-repositories") && (t.Name != "write_file" || t.Source != "builtin:write-file") {
+		if (t.Name != "read_file" || t.Source != "builtin:read-file") && (t.Name != "list_files" || t.Source != "builtin:list-files") && (t.Name != "search_repositories" || t.Source != "mcp:github/search-repositories") && (t.Name != "write_file" || t.Source != "builtin:write-file") && (t.Name != "exec_command" || t.Source != "builtin:exec-command") {
 			return nil, fmt.Errorf("unsupported tool %q", t.Name)
 		}
 	}

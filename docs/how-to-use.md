@@ -131,6 +131,7 @@ The main fields are:
 - `spec.tools` is an allowlist. Use built-ins such as `builtin:list-files`, `builtin:read-file`, and `builtin:write-file`, or an explicitly configured MCP tool such as `mcp:github/search-repositories`.
 - `spec.permissions.mounts` controls which guest paths the agent can read or write. Use `ro` for review agents and `rw` only when the agent must create files.
 - `spec.permissions.network` is `deny` unless the package is designed to use an approved remote integration.
+- `spec.mode: developer` opts into full project development workflows. Add `builtin:exec-command`, use a writable workspace mount, and enable the matching global policy switches before running it.
 - `spec.limits` prevents runaway turns, tool calls, tokens, or execution time.
 - `spec.outputSchema` points to a JSON Schema. The model must return exactly that shape; set `additionalProperties: false` when you want strict validation.
 
@@ -154,6 +155,18 @@ ator run reviewer:0.1.0 --task "Review the project for correctness and missing t
 ```
 
 If an output cites a file, the agent must have called `read_file` for that path during the same run. This keeps results auditable and prevents unsupported file references.
+
+### Developer mode and global policy
+
+Developer agents can write source files, install dependencies, run tests, and build projects in any language through the mediated `exec_command` tool. They still need an explicit writable mount and declared tools in the package. The installation-wide guardrail is disabled by default:
+
+```bash
+ator policy status
+ator policy enable-developer
+ator policy allow-exec
+```
+
+Enable `ator policy allow-network` only for agents that declare `permissions.network: allow`. The browser console exposes the same controls under **Policy**. These switches never grant access that the package and operator mount grants do not already allow.
 
 Use **Inspect** to review its tools, mounts, capabilities, and output schema. **Model chat** is a normal LLM conversation. **Run an agent** executes one task and validates its result. **Agent sessions** keep an interactive conversation while enforcing the package permissions and budgets.
 

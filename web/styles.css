@@ -2804,3 +2804,23 @@ footer { max-width: 1280px; width: 100%; margin: auto; padding: 20px clamp(18px,
 .metric-unavailable { opacity:.72; }
 .metrics-note { margin:18px 0 0; color:var(--muted); font-size:.82rem; }
 @media (max-width:700px) { .metrics-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .runtime-monitor-button span:last-child { display:none; } }
+.policy-list { display:grid; gap:14px; margin:20px 0; }
+.policy-toggle { display:flex; align-items:flex-start; gap:16px; padding:20px; border:1px solid var(--line); border-radius:var(--radius); background:var(--panel-strong, var(--panel)); cursor:pointer; }
+.policy-toggle input { width:22px; height:22px; accent-color:var(--green); margin-top:2px; }
+.policy-toggle span { display:grid; gap:5px; }
+.policy-toggle strong { font-size:1.05rem; }
+.policy-toggle small { color:var(--muted); line-height:1.45; }
+.policy-danger { border-color:color-mix(in srgb, var(--amber) 35%, var(--line)); }
+
+/* Keep the complete project navigation reachable on shorter screens. The
+   sidebar scrolls independently while the workspace content stays in place. */
+.sidebar {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.sidebar::-webkit-scrollbar { width: 8px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }

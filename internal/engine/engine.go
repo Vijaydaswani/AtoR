@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"ator/internal/model"
+	"ator/internal/policy"
 	"ator/internal/spec"
 	"ator/internal/store"
 )
@@ -40,14 +41,15 @@ func Code(err error) int {
 }
 
 type Options struct {
-	Task      string
-	Digest    string
-	Mounts    []Mount
-	Grants    []string
-	Timeout   time.Duration
-	MaxTokens int
-	OnEvent   func(string, any)
-	History   []model.Message
+	Task       string
+	Digest     string
+	Mounts     []Mount
+	Grants     []string
+	Timeout    time.Duration
+	MaxTokens  int
+	OnEvent    func(string, any)
+	History    []model.Message
+	PolicyHome string
 }
 type Evidence struct {
 	FilesRead    []string `json:"filesRead,omitempty"`
@@ -96,6 +98,15 @@ func (e *Engine) Run(parent context.Context, p *spec.Package, provider model.Pro
 	}
 	if o.MaxTokens > 0 {
 		l.MaxTokens = o.MaxTokens
+	}
+	if o.PolicyHome != "" {
+		pol, policyErr := policy.Load(o.PolicyHome)
+		if policyErr != nil {
+			return result, &Error{3, policyErr}
+		}
+		if policyErr = pol.Check(p, o.Grants); policyErr != nil {
+			return result, &Error{3, policyErr}
+		}
 	}
 	ctx, cancel := context.WithTimeout(parent, timeout)
 	defer cancel()

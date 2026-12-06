@@ -67,7 +67,7 @@
   function selectTab(button){$$('[role="tab"]',button.closest('[role="tablist"]')).forEach(b=>{b.setAttribute('aria-selected',String(b===button));b.tabIndex=b===button?0:-1;});}
   const snippets={
     source:{context:'From the AToR source checkout · Go 1.26+',command:'go build -o bin/ator ./cmd/ator\n./bin/ator --version',note:'Available today. <a href="/docs/installation/#prerequisites">View prerequisites and full setup</a>.'},
-    pip:{context:'Python distribution · PyPI',command:'python -m pip install ator\nator --version',note:'Available now as ator 0.1.1. The launcher downloads the matching native runtime on first use.'},
+    pip:{context:'Python distribution · PyPI',command:'python -m pip install --upgrade ator\nator --version',note:'Available now as ator 0.1.4. The launcher downloads the matching native runtime on first use.'},
     npm:{context:'Node.js distribution · Planned release channel',command:'# Command template — not yet available\nnpm install -g <official-package-name>',note:'The official npm package name and release are not yet confirmed. Use the source installation today. This command is a placeholder, not an available installer.'}
   };
   $$('[data-method]').forEach(button=>button.addEventListener('click',()=>{

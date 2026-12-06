@@ -30,6 +30,7 @@ const icons = {
     '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 12-2l2 7M4 12l2 7a7 7 0 0 0 12-2"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
   plug: '<path d="M9 7V3m6 4V3M7 7h10v4a5 5 0 0 1-10 0V7Zm5 9v5"/>',
+  sliders: '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>',
 };
 const icon = (name) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.box}</svg>`;
@@ -66,6 +67,7 @@ const app = {
   connectorHealth: {},
   connectorHealthAt: 0,
   vault: { unlocked: false, names: [] },
+  policy: { developerMode: false, allowCommandExec: false, allowNetwork: false },
   metricsTimer: null,
 };
 const savedTheme = localStorage.getItem("ator-theme-v2") || "light";
@@ -360,6 +362,12 @@ function secretsPage() {
     panel("Stored secrets", body) +
     `<div class="two-column"><section class="panel"><div class="panel-head"><h2>How references work</h2></div><div class="panel-body"><p class="muted">Create a secret such as <code>openai-production</code>. When configuring a connector or MCP server, select or enter that reference. Agents receive the credential only through the approved runtime integration.</p></div></section><section class="panel"><div class="panel-head"><h2>Workspace scope</h2></div><div class="panel-body"><p class="muted">This vault belongs to the current AToR root service and can be used by every workspace component connected to it.</p></div></section></div>`;
 }
+function policyPage() {
+  const p = app.policy || {};
+  const toggle = (key, title, text, danger = false) => `<label class="policy-toggle ${danger ? "policy-danger" : ""}"><input type="checkbox" data-policy-field="${key}" ${p[key] ? "checked" : ""}><span><strong>${title}</strong><small>${text}</small></span></label>`;
+  return heading("Global policy", "Control what developer agents may do across this AToR installation.", button(icon("check") + " Save policy", "policy-save", "primary")) +
+    panel("Developer capabilities", `<div class="panel-body"><div class="notice warning section-title">${icon("shield")}<p>These controls apply globally. Agent files still need to request the matching mode, tools, mounts, and network permissions.</p></div><div class="policy-list">${toggle("developerMode", "Enable developer mode", "Allow agent packages with mode: developer to run.")}${toggle("allowCommandExec", "Allow command execution", "Permit exec_command for developer agents. Commands run without a shell inside granted mounts.", true)}${toggle("allowNetwork", "Allow network access", "Permit developer agents that explicitly request permissions.network: allow to reach the network.", true)}</div><p class="muted">Safe mode remains the default. Turn these off at any time to enforce a stricter global policy.</p></div>`);
+}
 function workflowYaml(stages) {
   const q = (v) => JSON.stringify(String(v || ""));
   return `apiVersion: ator.dev/v1alpha1\nkind: Workflow\nmetadata:\n  name: workspace-pipeline\nspec:\n  stages:\n${stages.map((s) => `    - id: ${q(s.id || "stage")}\n      agent: ${q(s.agent)}\n      task: ${q(s.task)}${s.needs?.length ? `\n      needs: [${s.needs.map(q).join(", ")}]` : ""}${s.retry ? `\n      retry: ${Number(s.retry)}` : ""}${s.condition ? `\n      condition: ${q(s.condition)}` : ""}${s.parallelGroup ? `\n      parallelGroup: ${q(s.parallelGroup)}` : ""}${s.continueOnError ? "\n      continueOnError: true" : ""}`).join("\n")}`;
@@ -395,6 +403,7 @@ function render() {
     workflows: workflowPage,
     connectors: connectorsPage,
     secrets: secretsPage,
+    policy: policyPage,
   };
   if (["chat", "sessions"].includes(app.page)) {
     renderChatPage();
@@ -445,6 +454,7 @@ function navigate() {
     "workflows",
     "connectors",
     "secrets",
+    "policy",
   ].includes(page)
     ? page
     : "overview";
@@ -464,6 +474,7 @@ async function refresh() {
     try {
       app.connectors = await api("/api/connectors");
       app.vault = await api("/api/secrets");
+      app.policy = await api("/api/policy");
       if (!app.connectorHealthAt || Date.now() - app.connectorHealthAt > 15000) {
         app.connectorHealth = await api("/api/connectors/health");
         app.connectorHealthAt = Date.now();
@@ -807,6 +818,14 @@ document.addEventListener("click", async (event) => {
         toast("Connector health checked");
         render();
         break;
+      case "policy-save": {
+        const next = {};
+        document.querySelectorAll("[data-policy-field]").forEach((input) => { next[input.dataset.policyField] = input.checked; });
+        app.policy = await api("/api/policy", next, "PUT");
+        toast("Global policy saved");
+        render();
+        break;
+      }
       case "secret-lock":
         await api("/api/secrets/lock", {}); toast("Secret vault locked"); await refresh(); break;
       case "secret-remove":

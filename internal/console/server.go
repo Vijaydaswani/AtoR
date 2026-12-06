@@ -30,6 +30,7 @@ import (
 	"ator/internal/inference"
 	"ator/internal/mcp"
 	"ator/internal/model"
+	"ator/internal/policy"
 	"ator/internal/registry"
 	"ator/internal/secrets"
 	"ator/internal/service"
@@ -106,7 +107,7 @@ func (s *Server) SwitchWorkspace(root string) error {
 	}
 	services, err := service.New(s.ctx, db, s.loadAgent, func(c service.Config) (model.Provider, error) {
 		return s.provider(providerOptions{Model: c.Model, BaseURL: c.BaseURL, AllowCloud: c.AllowCloud, Capabilities: c.Capabilities})
-	})
+	}, home)
 	if err != nil {
 		db.Close()
 		return err
@@ -164,7 +165,7 @@ func New(parent context.Context, home, workspace, version string) (*Server, erro
 	s := &Server{home: home, workspace: workspace, version: version, token: hex.EncodeToString(b), ctx: ctx, cancel: cancel, store: db, jobs: map[string]*Job{}, inference: inference.New(ctx, home), conversations: map[string]*conversation.Session{}, installBackend: inference.Install, vault: secrets.New(home), startedAt: time.Now()}
 	s.services, err = service.New(ctx, db, s.loadAgent, func(c service.Config) (model.Provider, error) {
 		return s.provider(providerOptions{Model: c.Model, BaseURL: c.BaseURL, AllowCloud: c.AllowCloud, Capabilities: c.Capabilities})
-	})
+	}, s.home)
 	if err != nil {
 		cancel()
 		db.Close()
@@ -231,6 +232,26 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/session", func(w http.ResponseWriter, r *http.Request) { respond(w, 200, map[string]string{"token": s.token}) })
 	mux.HandleFunc("GET /api/state", s.state)
 	mux.HandleFunc("GET /api/metrics", func(w http.ResponseWriter, r *http.Request) { respond(w, 200, s.metrics()) })
+	mux.HandleFunc("GET /api/policy", func(w http.ResponseWriter, r *http.Request) {
+		p, err := policy.Load(s.home)
+		if err != nil {
+			problem(w, 500, err)
+			return
+		}
+		respond(w, 200, p)
+	})
+	mux.HandleFunc("PUT /api/policy", func(w http.ResponseWriter, r *http.Request) {
+		var p policy.Policy
+		if err := decode(w, r, &p); err != nil {
+			problem(w, 400, err)
+			return
+		}
+		if err := policy.Save(s.home, p); err != nil {
+			problem(w, 500, err)
+			return
+		}
+		respond(w, 200, p)
+	})
 	mux.HandleFunc("GET /api/workflow", s.workflow)
 	mux.HandleFunc("PUT /api/workflow", s.saveWorkflow)
 	mux.HandleFunc("POST /api/workflow/run", s.runWorkflow)
@@ -809,7 +830,7 @@ func (s *Server) run(w http.ResponseWriter, r *http.Request) {
 			mounts = append(mounts, engine.Mount{Host: m.Host, Guest: m.Guest})
 		}
 		e := engine.Engine{Store: s.store}
-		return e.Run(ctx, p, provider, engine.Options{Task: in.Task, Digest: d, Mounts: mounts, Grants: in.Grants, Timeout: time.Duration(in.TimeoutSeconds) * time.Second, MaxTokens: in.MaxTokens, OnEvent: func(kind string, v any) {
+		return e.Run(ctx, p, provider, engine.Options{Task: in.Task, Digest: d, Mounts: mounts, Grants: in.Grants, Timeout: time.Duration(in.TimeoutSeconds) * time.Second, MaxTokens: in.MaxTokens, PolicyHome: s.home, OnEvent: func(kind string, v any) {
 			if state, ok := v.(map[string]string); ok && kind == "state" {
 				s.mu.Lock()
 				s.jobs[id].RunID = state["runId"]

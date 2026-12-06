@@ -30,7 +30,7 @@ import (
 	"oras.land/oras-go/v2/content/oci"
 )
 
-var Version = "0.1.0-dev"
+var Version = "0.1.4"
 
 func invalid(err error) error {
 	if err == nil {
@@ -253,6 +253,7 @@ func New() *cobra.Command {
 		root.AddCommand(serviceActionCommand(&home, action))
 	}
 	root.AddCommand(registryCommand(&home), modelCommand(&home))
+	root.AddCommand(policyCommand(&home))
 	root.AddCommand(rootServiceCommand())
 	root.AddCommand(uiCommand(&home))
 	root.AddCommand(engineCommand(&home), chatCommand(&home))
@@ -355,7 +356,7 @@ func runCommand(home *string, interactive bool) *cobra.Command {
 		}
 		defer s.Close()
 		e := engine.Engine{Store: s}
-		opts := engine.Options{Task: task, Digest: digest, Mounts: bound, Grants: grants, Timeout: timeout, MaxTokens: maxTokens, OnEvent: func(kind string, v any) { b, _ := json.Marshal(v); fmt.Fprintln(c.ErrOrStderr(), kind+": "+string(b)) }}
+		opts := engine.Options{Task: task, Digest: digest, Mounts: bound, Grants: grants, Timeout: timeout, MaxTokens: maxTokens, PolicyHome: *home, OnEvent: func(kind string, v any) { b, _ := json.Marshal(v); fmt.Fprintln(c.ErrOrStderr(), kind+": "+string(b)) }}
 		if interactive {
 			broker, err := engine.NewBroker(p, bound, grants)
 			if err != nil {

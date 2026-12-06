@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ator"
-version = "0.1.3"
+version = "0.1.4"
 description = "Cross-platform command-line launcher for the AToR Agent-to-Runtime"
 readme = "README.md"
 requires-python = ">=3.9"

@@ -63,17 +63,18 @@ type instance struct {
 	done   chan struct{}
 }
 type Manager struct {
-	ops     sync.Mutex
-	mu      sync.Mutex
-	ctx     context.Context
-	db      *store.Store
-	load    Loader
-	resolve Resolver
-	items   map[string]*instance
-	tasks   map[string]*Task
-	queue   chan struct{}
-	wg      sync.WaitGroup
-	closing bool
+	ops        sync.Mutex
+	mu         sync.Mutex
+	ctx        context.Context
+	db         *store.Store
+	load       Loader
+	resolve    Resolver
+	items      map[string]*instance
+	tasks      map[string]*Task
+	queue      chan struct{}
+	wg         sync.WaitGroup
+	closing    bool
+	policyHome string
 }
 
 var namePattern = regexp.MustCompile(`^[a-z][a-z0-9-]{0,62}$`)
@@ -84,11 +85,15 @@ func newID() (string, error) {
 	_, err := rand.Read(b)
 	return hex.EncodeToString(b), err
 }
-func New(ctx context.Context, db *store.Store, load Loader, resolve Resolver) (*Manager, error) {
+func New(ctx context.Context, db *store.Store, load Loader, resolve Resolver, policyHome ...string) (*Manager, error) {
 	if err := db.InitServices(); err != nil {
 		return nil, err
 	}
-	m := &Manager{ctx: ctx, db: db, load: load, resolve: resolve, items: map[string]*instance{}, tasks: map[string]*Task{}, queue: make(chan struct{}, 1)}
+	ph := ""
+	if len(policyHome) > 0 {
+		ph = policyHome[0]
+	}
+	m := &Manager{ctx: ctx, db: db, load: load, resolve: resolve, policyHome: ph, items: map[string]*instance{}, tasks: map[string]*Task{}, queue: make(chan struct{}, 1)}
 	records, err := db.ServiceRecords()
 	if err != nil {
 		return nil, err
@@ -458,7 +463,7 @@ func (m *Manager) execute(ctx context.Context, s *instance, t *Task, p model.Pro
 		}
 		m.mu.Unlock()
 		if runErr == nil {
-			o := engine.Options{Task: text, History: history, Digest: s.Digest, Mounts: s.Mounts, Grants: s.Grants, Timeout: time.Duration(s.TimeoutSeconds) * time.Second, MaxTokens: s.MaxTokens}
+			o := engine.Options{Task: text, History: history, Digest: s.Digest, Mounts: s.Mounts, Grants: s.Grants, Timeout: time.Duration(s.TimeoutSeconds) * time.Second, MaxTokens: s.MaxTokens, PolicyHome: m.policyHome}
 			o.OnEvent = func(kind string, value any) {
 				m.mu.Lock()
 				defer m.mu.Unlock()

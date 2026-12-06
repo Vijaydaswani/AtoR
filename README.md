@@ -194,6 +194,41 @@ ator restart tester
 
 `model: native` uses the loaded local model. `model: connector/<name>` uses a health-checked connector selected from Secret Manager. The service manager keeps separate status, permissions, task history, and logs for every service.
 
+## Developer agents and global policy
+
+Use `mode: developer` when an agent must create or modify a complete project, install dependencies, run tests, or use another build tool. Request the capabilities explicitly in the package:
+
+```yaml
+spec:
+  mode: developer
+  tools:
+    - name: list_files
+      source: builtin:list-files
+    - name: read_file
+      source: builtin:read-file
+    - name: write_file
+      source: builtin:write-file
+    - name: exec_command
+      source: builtin:exec-command
+  permissions:
+    mounts:
+      - path: /workspace
+        access: rw
+    network: deny
+```
+
+Developer mode is opt-in and remains disabled by default. The installation-wide policy is available in the console’s **Policy** page or through the CLI:
+
+```bash
+ator policy status
+ator policy enable-developer
+ator policy allow-exec
+# Enable only when the agent explicitly needs network access:
+ator policy allow-network
+```
+
+The policy is a second approval layer: it never expands an agent’s declared tools or mounts. Commands run without a shell and are confined to the granted workspace mount. Turn the global switches off again with `ator policy disable-developer`, `ator policy deny-exec`, and `ator policy deny-network`.
+
 ## Connect agents with a workflow
 
 Save a dependency graph as `workflow.yaml`:
@@ -287,6 +322,7 @@ ator secret set|list|remove
 ator connector add|list|health|remove
 ator mcp add|list|remove
 ator marketplace list|configure
+ator policy status|enable-developer|disable-developer|allow-exec|deny-exec|allow-network|deny-network
 ator service install|restart|status|stop
 ator ui
 ```

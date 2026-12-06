@@ -23,7 +23,7 @@ Open `http://127.0.0.1:4321`. Set `PORT` to use another port.
 - `src/examples/` — starter agent packages and schemas.
 - `dist/` — generated static site.
 
-The documentation covers the current `ator==0.1.1` release: workspaces, Agentfiles, intent contracts, local and connected models, Secret Manager, MCP, services, workflows, agent-to-agent handoffs, monitoring, CLI commands, and troubleshooting. The site is static and never connects to a local runtime.
+The documentation covers the current `ator==0.1.4` release: workspaces, Agentfiles, intent contracts, developer agents, global policy controls, local and connected models, Secret Manager, MCP, services, workflows, agent-to-agent handoffs, monitoring, CLI commands, and troubleshooting. The site is static and never connects to a local runtime.
 
 ## Verification and deployment
 

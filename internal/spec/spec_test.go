@@ -13,7 +13,7 @@ func TestRejectInvalidManifests(t *testing.T) {
 	for _, tc := range []struct{ name, old, new string }{
 		{"unknown permission", "network: deny", "network: deny\n    privileged: true"},
 		{"traversal", "prompts/system.md", "../outside.md"},
-		{"network", "network: deny", "network: allow"},
+		{"network", "network: deny", "network: maybe"},
 		{"unsupported code", "mode: declarative", "mode: custom"},
 		{"zero budget", "maxTurns: 12", "maxTurns: 0"},
 		{"duplicate tool", "name: read_file", "name: list_files"},

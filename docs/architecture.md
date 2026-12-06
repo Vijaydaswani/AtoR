@@ -36,7 +36,7 @@ The console stores conversations and results only in memory; SQLite retains reda
 
 `apiVersion: ator.dev/v1alpha1` and `application/vnd.ator.*` are provisional identifiers, not claims of domain ownership or registered media types. The agent bundle remains distinct from model weights. OCI-compatible transport lets AToR operate its own registry without inventing a distribution protocol.
 
-Package content, input documents, tool responses, and model output are untrusted. Runtime tool access requires both a package request and an explicit CLI grant. This milestone exposes bounded file tools and declared MCP tools when an operator connects the corresponding MCP server. Files are opened relative to Go's confined filesystem root; arbitrary executable tools, native RSS/network scraping, and package-supplied code are not supported.
+Package content, input documents, tool responses, and model output are untrusted. Runtime tool access requires both a package request and an explicit CLI grant. Developer mode adds a deliberately gated command vector for project work: `exec_command` runs without a shell, inside a granted writable mount, and requires the installation-wide developer and execution policy switches. Files are opened relative to Go's confined filesystem root; arbitrary host access, shell interpolation, and package-supplied permissions are not supported.
 
 Registry service is a loopback-only development service. Production identity, tenant isolation, TLS deployment, signing, quotas, model-sized registry uploads, and garbage collection are later work. Hugging Face downloads are pinned to a resolved commit, capped by an explicit byte budget, and never execute repository code.
 

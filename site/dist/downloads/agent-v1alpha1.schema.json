@@ -48,7 +48,7 @@
       ],
       "properties": {
         "mode": {
-          "const": "declarative"
+          "enum": ["declarative", "developer"]
         },
         "instructions": {
           "$ref": "#/$defs/path"
@@ -77,7 +77,7 @@
         },
         "tools": {
           "type": "array",
-          "maxItems": 3,
+          "maxItems": 5,
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -125,6 +125,16 @@
                     "const": "builtin:write-file"
                   }
                 }
+              },
+              {
+                "properties": {
+                  "name": {
+                    "const": "exec_command"
+                  },
+                  "source": {
+                    "const": "builtin:exec-command"
+                  }
+                }
               }
             ],
             "properties": {
@@ -146,7 +156,7 @@
           ],
           "properties": {
             "network": {
-              "const": "deny"
+              "enum": ["deny", "allow"]
             },
             "mounts": {
               "type": "array",
