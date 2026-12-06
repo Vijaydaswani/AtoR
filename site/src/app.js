@@ -77,7 +77,7 @@
     $('.install-context',panel).textContent=sample.context;
     const code=$('pre code',panel);code.textContent=sample.command;delete code.dataset.highlighted;
     $('.install-note',panel).innerHTML=sample.note;
-    const copy=$('.copy-code',panel);if(copy){copy.disabled=button.dataset.method!=='source';$('span',copy).textContent=copy.disabled?'Not released':'Copy';}
+    const copy=$('.copy-code',panel);if(copy){copy.disabled=button.dataset.method==='npm';$('span',copy).textContent=copy.disabled?'Not released':'Copy';}
     highlight(panel);
   }));
   let workflows;
