@@ -200,7 +200,7 @@ Services share one loaded local model process when `model: native` is used. A se
 
 Configure remote MCP servers in **MCP → Add server**, or use the CLI:
 
-The MCP page also provides 50 curated integration profiles with logos and starter tool names. A profile is a configuration shortcut, not a bundled third-party service: you still provide the provider’s MCP endpoint, consent, and Secret Manager reference.
+The MCP page also provides 50 curated integration profiles with logos and starter tool names. Provider-published remote MCP URLs are pre-filled where available; providers without a stable public endpoint remain editable and require an endpoint from the operator. A profile is a configuration shortcut, not a bundled third-party service: you still provide consent and a Secret Manager reference.
 
 ```bash
 ator mcp add github \
