@@ -203,7 +203,7 @@ func (p *HTTP) Generate(ctx context.Context, r Request) (Response, error) {
 		return Response{}, fmt.Errorf("expected one model choice")
 	}
 	if data.Choices[0].Finish == "length" && !r.AllowTruncated {
-		return Response{}, fmt.Errorf("model output was truncated")
+		return Response{}, fmt.Errorf("model output was truncated (finish_reason=length, max_output_tokens=%d); shorten the task or increase the agent token budget", r.MaxOutputTokens)
 	}
 	out := Response{Message: data.Choices[0].Message, Truncated: data.Choices[0].Finish == "length"}
 	if out.Message.Role != "assistant" {

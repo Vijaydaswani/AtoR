@@ -221,8 +221,9 @@ func (b *Broker) Call(ctx context.Context, c model.ToolCall) (string, error) {
 		if !b.write[guest] {
 			return "", &Error{Code: 3, Err: fmt.Errorf("mount is read-only")}
 		}
-		if rel == "." || spec.Forbidden(rel) || (!strings.HasSuffix(strings.ToLower(rel), ".md") && !strings.HasSuffix(strings.ToLower(rel), ".csv")) || len(args.Content) > 64<<10 {
-			return "", &Error{Code: 3, Err: fmt.Errorf("write_file accepts Markdown or CSV files up to 64 KiB")}
+		lower := strings.ToLower(rel)
+		if rel == "." || spec.Forbidden(rel) || (lower != "" && !strings.HasSuffix(lower, ".md") && !strings.HasSuffix(lower, ".markdown") && !strings.HasSuffix(lower, ".json") && !strings.HasSuffix(lower, ".csv")) || len(args.Content) > 64<<10 {
+			return "", &Error{Code: 3, Err: fmt.Errorf("write_file accepts Markdown, JSON, or CSV files up to 64 KiB")}
 		}
 		wf, err := b.roots[guest].OpenFile(rel, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0600)
 		if err != nil {

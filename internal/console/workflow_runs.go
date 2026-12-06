@@ -147,6 +147,10 @@ func (s *Server) executeWorkflow(id string, m workflow.Manifest) {
 			if err == nil {
 				status = task.Status
 			}
+			stageErr := err
+			if stageErr == nil && status != "SUCCEEDED" && task.Error != "" {
+				stageErr = fmt.Errorf("%s", task.Error)
+			}
 			done[st.ID] = status
 			if status == "SUCCEEDED" && task.Result != nil {
 				if b, marshalErr := json.Marshal(task.Result.Output); marshalErr == nil {
@@ -156,7 +160,7 @@ func (s *Server) executeWorkflow(id string, m workflow.Manifest) {
 					}
 				}
 			}
-			s.updateWorkflowStage(id, st.ID, status, task.ID, err)
+			s.updateWorkflowStage(id, st.ID, status, task.ID, stageErr)
 			if status == "SUCCEEDED" {
 				s.emitWorkflowEvent(id, WorkflowEvent{Type: "agent.completed", From: st.Agent, To: "supervisor", Stage: st.ID, Message: fmt.Sprintf("%s completed successfully", st.Agent)})
 				for _, next := range stages {
@@ -171,7 +175,7 @@ func (s *Server) executeWorkflow(id string, m workflow.Manifest) {
 			}
 			if status != "SUCCEEDED" && !st.ContinueOnError {
 				overall = "FAILED"
-				s.setWorkflowError(id, st.ID, err)
+				s.setWorkflowError(id, st.ID, stageErr)
 				pending = nil
 				break
 			}
