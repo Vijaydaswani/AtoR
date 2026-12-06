@@ -5,6 +5,8 @@ before:
     - go mod tidy
 builds:
   - id: ator
+    ldflags:
+      - -s -w -X ator/internal/cli.Version={{ .Version }}
     main: ./cmd/ator
     binary: ator
     env:

@@ -30,7 +30,7 @@ import (
 	"oras.land/oras-go/v2/content/oci"
 )
 
-const Version = "0.1.0-dev"
+var Version = "0.1.0-dev"
 
 func invalid(err error) error {
 	if err == nil {

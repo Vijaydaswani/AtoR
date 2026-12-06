@@ -7,10 +7,22 @@ import tarfile
 import tempfile
 import urllib.request
 import urllib.error
+from importlib.metadata import PackageNotFoundError, version as distribution_version
 import zipfile
 from pathlib import Path
 
-VERSION = os.environ.get("ATOR_VERSION", "0.1.0")
+def _package_version():
+    override = os.environ.get("ATOR_VERSION")
+    if override:
+        return override
+    try:
+        return distribution_version("ator")
+    except PackageNotFoundError:
+        # Source checkouts do not have installed package metadata.
+        return "0.1.2"
+
+
+VERSION = _package_version()
 
 
 def _target():
@@ -85,6 +97,11 @@ def _download(target):
 
 
 def main():
+    # Report the launcher/distribution version before downloading a native binary.
+    # This keeps `ator --version` usable even when the cache is empty.
+    if len(sys.argv) == 2 and sys.argv[1] in {"--version", "-v"}:
+        print(f"ator version {VERSION}")
+        return
     try:
         binary = _binary_path()
         raise SystemExit(subprocess.call([str(binary), *sys.argv[1:]]))

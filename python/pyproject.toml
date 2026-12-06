@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ator"
-version = "0.1.1"
-description = "AToR Agent-to-Runtime command-line launcher"
+version = "0.1.2"
+description = "Cross-platform command-line launcher for the AToR Agent-to-Runtime"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "Apache-2.0" }
@@ -18,3 +18,9 @@ ator = "ator_runtime.cli:main"
 [tool.hatch.build.targets.wheel]
 packages = ["ator_runtime"]
 include = ["ator_runtime/bin/*"]
+
+[project.urls]
+Homepage = "https://ator.buildnautomate.com/"
+Documentation = "https://ator.buildnautomate.com/docs/"
+Repository = "https://github.com/Vijaydaswani/AToR"
+Issues = "https://github.com/Vijaydaswani/AToR/issues"
