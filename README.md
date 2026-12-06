@@ -1,6 +1,6 @@
 # AToR — Agent-to-Runtime
 
-**Website:** [ator.buildnautomate.com](https://ator.buildnautomate.com/) · [Documentation](https://ator.buildnautomate.com/docs/)
+**Website:** [ator.buildnautomate.com](https://ator.buildnautomate.com/) · [Documentation](https://ator.buildnautomate.com/docs/) · [PyPI](https://pypi.org/project/ator/)
 
 [![CI](https://github.com/Vijaydaswani/AToR/actions/workflows/ci.yml/badge.svg)](https://github.com/Vijaydaswani/AToR/actions/workflows/ci.yml)
 [![Release](https://github.com/Vijaydaswani/AToR/actions/workflows/release.yml/badge.svg)](https://github.com/Vijaydaswani/AToR/actions/workflows/release.yml)
