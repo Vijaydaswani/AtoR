@@ -42,6 +42,17 @@ const marketplaceCatalog = [
   { logo: "✦", tone: "google", name: "Gemini Flash", provider: "gcp-vertex", type: "Cloud connector", model: "gemini-flash", description: "Low-latency model for high-volume assistant workflows.", tags: ["Cloud", "Fast", "Multimodal"] },
   { logo: "L", tone: "meta", name: "Llama 3.1 8B", provider: "custom", type: "Custom endpoint", model: "llama-3.1-8b-instruct", description: "Open model profile for a self-hosted compatible endpoint.", tags: ["Self-hosted", "Open model", "Custom"] },
 ];
+// Curated MCP profiles. These are safe configuration presets, not bundled
+// credentials or hosted proxies; the operator still supplies an endpoint and
+// Secret Manager reference before a server can connect.
+const mcpCatalog = [
+  ["github", "GitHub", "GH", "search_repositories"], ["gitlab", "GitLab", "GL", "search_projects"], ["bitbucket", "Bitbucket", "BB", "search_code"], ["jira", "Jira", "J", "search_issues"], ["confluence", "Confluence", "C", "search_pages"], ["linear", "Linear", "L", "list_issues"], ["asana", "Asana", "A", "search_tasks"], ["trello", "Trello", "T", "list_cards"], ["monday", "monday.com", "M", "list_items"], ["clickup", "ClickUp", "CU", "search_tasks"],
+  ["slack", "Slack", "S", "search_messages"], ["discord", "Discord", "D", "search_messages"], ["teams", "Microsoft Teams", "MS", "search_messages"], ["gmail", "Gmail", "G", "search_emails"], ["google-calendar", "Google Calendar", "GC", "list_events"], ["google-drive", "Google Drive", "GD", "search_files"], ["google-sheets", "Google Sheets", "GS", "read_sheet"], ["dropbox", "Dropbox", "DB", "search_files"], ["onedrive", "OneDrive", "OD", "search_files"], ["box", "Box", "B", "search_files"],
+  ["notion", "Notion", "N", "search_pages"], ["readwise", "Readwise", "RW", "search_highlights"], ["obsidian", "Obsidian", "O", "search_vault"], ["evernote", "Evernote", "E", "search_notes"], ["docusign", "DocuSign", "DS", "search_envelopes"], ["intercom", "Intercom", "I", "search_conversations"], ["zendesk", "Zendesk", "Z", "search_tickets"], ["hubspot", "HubSpot", "H", "search_contacts"], ["salesforce", "Salesforce", "SF", "query_records"], ["pipelines", "Pipedrive", "PD", "search_deals"],
+  ["stripe", "Stripe", "ST", "search_customers"], ["shopify", "Shopify", "SH", "search_orders"], ["square", "Square", "SQ", "search_payments"], ["plaid", "Plaid", "P", "search_transactions"], ["quickbooks", "QuickBooks", "QB", "search_invoices"], ["snowflake", "Snowflake", "SN", "run_query"], ["databricks", "Databricks", "DBX", "run_query"], ["postgres", "PostgreSQL", "PG", "run_query"], ["mysql", "MySQL", "MY", "run_query"], ["redis", "Redis", "R", "get_key"],
+  ["sentry", "Sentry", "SE", "search_issues"], ["datadog", "Datadog", "DD", "query_metrics"], ["pagerduty", "PagerDuty", "PD", "list_incidents"], ["opsgenie", "Opsgenie", "OG", "list_alerts"], ["grafana", "Grafana", "GF", "query_dashboards"], ["cloudflare", "Cloudflare", "CF", "list_zones"], ["aws", "AWS", "AWS", "describe_resources"], ["azure", "Microsoft Azure", "AZ", "list_resources"], ["gcp", "Google Cloud", "GCP", "list_resources"], ["kubernetes", "Kubernetes", "K8s", "list_resources"],
+];
+const mcpProfiles = mcpCatalog.map(([id, name, logo, tool]) => ({ id, name, logo, tool }));
 const esc = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -330,13 +341,19 @@ function mcpPage() {
   const body = servers.length
     ? servers.map((s) => `<div class="status-card"><div class="agent-emblem">${icon("plug")}</div><div><h3>${esc(s.name)}</h3><p>${esc(s.url)}</p><small>${esc(s.transport || "streamable-http")} · secret: ${esc(s.secretRef || "not configured")}</small><div class="chips">${(s.allowedTools || []).map((t) => `<span class="badge">${esc(t)}</span>`).join(" ")}</div></div></div>`).join("")
     : '<p class="muted">No MCP servers configured.</p>';
-  return heading("MCP integrations", "Connect approved remote tools to your agent services.", button(icon("plus") + " Configure MCP server", "mcp-add", "primary")) + `<div class="two-column">${panel("Configured servers", `<div class="panel-body">${body}</div>`)}${panel("CLI workflow", '<div class="panel-body"><p class="muted">Store the token in Secret Manager, then reference it from the MCP server:</p><pre class="terminal">ator mcp add github \\\n  --url https://api.githubcopilot.com/mcp/ \\\n  --secret-ref github-token \\\n  --allow-tools search_repositories</pre><p class="muted">Agent manifests request named tools; the server allowlist and runtime policy must both permit each call.</p></div>')}</div>`;
+  const query = (app.mcpFilter || "").toLowerCase();
+  const profiles = mcpProfiles.filter((m) => !query || `${m.name} ${m.id} ${m.tool}`.toLowerCase().includes(query));
+  const catalog = profiles.map((m) => `<article class="catalog-card mcp-catalog-card"><div class="catalog-card-head"><div class="catalog-logo mcp-logo">${esc(m.logo)}</div><span class="badge">MCP profile</span></div><h2>${esc(m.name)}</h2><p>Configure an MCP endpoint and select a Secret Manager reference for ${esc(m.name)}.</p><div class="chips"><span class="badge">${esc(m.tool)}</span><span class="badge">50 integrations</span></div><div class="catalog-card-foot"><span class="muted">Credential required</span>${button(icon("plus") + " Configure", "mcp-catalog-configure", "small primary", `data-mcp-id="${esc(m.id)}"`)}</div></article>`).join("");
+  return heading("MCP integrations", "Connect approved remote tools to your agent services.", button(icon("plus") + " Configure MCP server", "mcp-add", "primary")) + `<div class="two-column">${panel("Configured servers", `<div class="panel-body">${body}</div>`)}${panel("CLI workflow", '<div class="panel-body"><p class="muted">Store the token in Secret Manager, then reference it from the MCP server:</p><pre class="terminal">ator mcp add github \\\n  --url https://api.githubcopilot.com/mcp/ \\\n  --secret-ref github-token \\\n  --allow-tools search_repositories</pre><p class="muted">Agent manifests request named tools; the server allowlist and runtime policy must both permit each call.</p></div>')}</div><section class="connector-catalog mcp-catalog"><div class="section-title"><div><h2>MCP catalog</h2><p class="muted">50 configuration profiles with logos and starter tool names. Profiles never contain credentials or silently connect to a provider.</p></div><span class="muted">${profiles.length} profiles</span></div><div class="catalog-toolbar"><div class="search">${icon("search")}<input id="mcp-filter" placeholder="Search integrations…" value="${esc(app.mcpFilter || "")}"></div></div><div class="catalog-grid">${catalog || '<p class="muted">No integrations match your search.</p>'}</div></section>`;
 }
 function connectorsPage() {
   const items=app.connectors||[];
   const health = app.connectorHealth || {};
   const healthBadge = (name) => { const h = health[name]; return h?.healthy ? '<span class="badge success">Connected</span>' : h?.status === "error" ? '<span class="badge failed">Health check failed</span>' : '<span class="badge warning">Not checked</span>'; };
   return heading("Service connectors","Connect approved cloud models using named credentials from Secret Manager.",button(icon("plus")+" Add connector","connector-add","primary")+button(icon("activity")+" Check health","connector-health")+button(icon("shield")+" Open Secret Manager","navigate-secrets"))+panel("Configured providers",items.length?items.map(c=>`<div class="status-card"><div class="agent-emblem">${icon("plug")}</div><div><h3>${esc(c.name)} ${healthBadge(c.name)}</h3><p>${esc(c.provider)} · ${esc(c.model)}</p><small class="muted">Secret reference: ${esc(c.secretRef)} · ${c.enabled?'Enabled':'Disabled'}${health[c.name]?.latencyMs ? ` · ${health[c.name].latencyMs} ms` : ""}</small>${health[c.name]?.error ? `<small class="job-error">${esc(health[c.name].error)}</small>` : ""}</div>${button("Remove","connector-remove","danger small",`data-name="${esc(c.name)}"`)}</div>`).join(""):'<div class="panel-body"><p class="muted">No connectors configured. Add one for OpenAI, Anthropic, Azure OpenAI, Google Vertex, AWS Bedrock, or a custom endpoint.</p></div>')+marketplaceSection()+panel("Credential policy",`<div class="panel-body"><p class="muted">Connectors resolve credentials only through named references in the encrypted Secret Manager. Secret values never live in connector configuration.</p></div>`);
+}
+function showMcpForm(preset = {}) {
+  modal("Configure MCP server", "Use a named credential from Secret Manager; the secret value never enters this form.", field("Server name", "name", preset.name || "github", "github") + field("Remote MCP endpoint", "url", preset.url || "", "https://...") + field("Secret reference (optional)", "secretRef", preset.secretRef || `${preset.id || "mcp"}-token`, "Name from Secret Manager") + field("Allowed tools", "allowedTools", preset.tool || "search", "search, list"), "Save MCP server", "mcp-add");
 }
 function showConnectorForm(preset = {}) {
   modal("Add service connector", "Choose a stored secret reference; the credential value never enters this form.", field("Name", "name", preset.name || `${preset.provider || "model"}-main`, "connector name") + `<div class="field"><label class="field-label" for="f-provider">Provider</label><select id="f-provider" name="provider"><option ${preset.provider === "openai" ? "selected" : ""}>openai</option><option ${preset.provider === "anthropic" ? "selected" : ""}>anthropic</option><option ${preset.provider === "azure-openai" ? "selected" : ""}>azure-openai</option><option ${preset.provider === "gcp-vertex" ? "selected" : ""}>gcp-vertex</option><option ${preset.provider === "aws-bedrock" ? "selected" : ""}>aws-bedrock</option><option ${preset.provider === "custom" ? "selected" : ""}>custom</option></select></div>` + field("Model", "model", preset.model || "gpt-4o-mini", "model id") + field("Base URL (optional)", "baseURL", preset.baseURL || "https://api.openai.com/v1", "https://...") + field("Stored secret reference", "secretRef", preset.secretRef || `${preset.provider || "model"}-key`, "secret name"), "Save connector", "connector");
@@ -730,7 +747,7 @@ document.addEventListener("click", async (event) => {
         break;
       }
       case "mcp-add":
-        modal("Configure MCP server", "Use a named credential from Secret Manager; the secret value never enters this form.", field("Server name", "name", "github", "github") + field("Remote URL", "url", "https://api.githubcopilot.com/mcp/", "https://...") + field("Secret reference (optional)", "secretRef", "github-token", "Name from Secret Manager") + field("Allowed tools", "allowedTools", "search_repositories", "search_repositories, list_issues"), "Save MCP server", "mcp-add");
+        showMcpForm();
         break;
       case "mcp-remove":
         await api(`/api/mcp/${encodeURIComponent(target.dataset.name)}`, undefined, "DELETE");
@@ -802,6 +819,11 @@ document.addEventListener("click", async (event) => {
       case "marketplace-configure":
         showConnectorForm({ provider: target.dataset.provider, model: target.dataset.model, baseURL: target.dataset.baseUrl });
         break;
+      case "mcp-catalog-configure": {
+        const profile = mcpProfiles.find((m) => m.id === target.dataset.mcpId);
+        if (profile) showMcpForm(profile);
+        break;
+      }
       case "navigate-connectors":
         location.hash = "connectors";
         break;
@@ -898,6 +920,12 @@ document.addEventListener("input", (event) => {
     render();
     const input = $("marketplace-filter");
     if (input) { input.focus(); input.setSelectionRange(app.marketplaceFilter.length, app.marketplaceFilter.length); }
+  }
+  if (event.target.id === "mcp-filter") {
+    app.mcpFilter = event.target.value;
+    render();
+    const input = $("#mcp-filter");
+    if (input) { input.focus(); input.setSelectionRange(app.mcpFilter.length, app.mcpFilter.length); }
   }
   const field = event.target.closest?.("[data-workflow-field]");
   if (field) { const card = field.closest("[data-stage-index]"); const s = app.workflow.stages[Number(card.dataset.stageIndex)]; const key = field.dataset.workflowField; s[key] = key === "needs" ? field.value.split(",").map(v=>v.trim()).filter(Boolean) : key === "retry" ? Number(field.value || 0) : field.value; app.workflow.yaml = workflowYaml(app.workflow.stages); }

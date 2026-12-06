@@ -284,6 +284,8 @@ The secret value is encrypted in the workspace vault and is never returned to th
 
 Configure an MCP server in the console or CLI, then grant only the tools an agent needs:
 
+The console includes a 50-profile MCP catalog covering project management, communication, documents, CRM, payments, data, observability, and cloud infrastructure. Profiles provide logos, starter tool names, and configuration defaults; they do not ship third-party credentials or bypass each provider’s endpoint and consent requirements.
+
 ```bash
 ator secret set github-token 'ghp_...'
 ator mcp add github \\
