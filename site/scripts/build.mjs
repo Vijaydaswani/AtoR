@@ -18,6 +18,9 @@ const plain=html=>html.replace(/<[^>]+>/g,' ').replaceAll('&lt;','<').replaceAll
 write('assets/search-index.json',JSON.stringify(docs.map(d=>({title:d.title,description:d.description,group:d.group,url:`/docs/${d.slug}/`,text:d.sections.map(s=>s.title+' '+plain(s.body)).join(' ')}))));
 write('assets/workflows.json',JSON.stringify(workflowSamples));
 write('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${config.origin}/sitemap.xml\n`);
+// Keep GitHub Pages custom-domain metadata in every generated distribution.
+write('CNAME','ator.buildnautomate.com\n');
+write('.nojekyll','');
 write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${all.filter(p=>p.path!=='/404.html').map(p=>`<url><loc>${config.origin}${p.path}</loc></url>`).join('')}</urlset>`);
 write('downloads/agent-v1alpha1.schema.json',fs.readFileSync(path.join(root,'src/examples/agent-v1alpha1.schema.json')));
 // Standard ZIP archives (stored entries) keep starter downloads dependency-free.
